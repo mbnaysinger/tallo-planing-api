@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS weekly_summaries;
+DROP TABLE IF EXISTS activities;
+DROP TABLE IF EXISTS tasks;
+DROP TABLE IF EXISTS epics;
+DROP TABLE IF EXISTS projects;

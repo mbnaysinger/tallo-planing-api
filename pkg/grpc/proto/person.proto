@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package person;
+
+option go_package = "github.com/mbnaysinger/tallo-planing-api/pkg/grpc/pb";
+
+service PersonService {
+  rpc GetPerson(GetPersonRequest) returns (GetPersonResponse) {}
+}
+
+message GetPersonRequest {
+  string person_id = 1;
+}
+
+message GetPersonResponse {
+  string id = 1;
+  string user_id = 2;
+  string name = 3;
+  string identifier = 4;
+  bool is_active = 5;
+}
