@@ -3,7 +3,7 @@ package services
 import (
 	"context"
 
-	"github.com/mbnaysinger/tallo-planing-api/internal/core/domain"
+	"github.com/mbnaysinger/tallo-planning-api/internal/core/domain"
 )
 
 type WeeklySummaryService struct {

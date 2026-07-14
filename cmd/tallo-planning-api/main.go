@@ -11,18 +11,18 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/joho/godotenv"
 
-	"github.com/mbnaysinger/tallo-planing-api/internal/adapters/grpcclient"
-	"github.com/mbnaysinger/tallo-planing-api/internal/adapters/handlers"
-	"github.com/mbnaysinger/tallo-planing-api/internal/adapters/middlewares"
-	"github.com/mbnaysinger/tallo-planing-api/internal/adapters/repositories"
-	"github.com/mbnaysinger/tallo-planing-api/internal/config"
-	"github.com/mbnaysinger/tallo-planing-api/internal/core/services"
+	"github.com/mbnaysinger/tallo-planning-api/internal/adapters/grpcclient"
+	"github.com/mbnaysinger/tallo-planning-api/internal/adapters/handlers"
+	"github.com/mbnaysinger/tallo-planning-api/internal/adapters/middlewares"
+	"github.com/mbnaysinger/tallo-planning-api/internal/adapters/repositories"
+	"github.com/mbnaysinger/tallo-planning-api/internal/config"
+	"github.com/mbnaysinger/tallo-planning-api/internal/core/services"
 )
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	slog.SetDefault(logger)
-	slog.Info("Iniciando serviço tallo-planing-api")
+	slog.Info("Iniciando serviço tallo-planning-api")
 
 	godotenv.Load()
 
@@ -35,7 +35,7 @@ func main() {
 		os.Exit(1)
 	}
 	if jwtSecret == "" {
-		jwtSecret = "meu_segredo_super_forte_para_ambiente_local"
+		jwtSecret = "XV}WhD,}d#%NTo9T6;i],PJezLlH|$Z#EM-;fJ@3vKS"
 	}
 	if nayzAuthGrpcUrl == "" {
 		nayzAuthGrpcUrl = "localhost:50051"
@@ -55,10 +55,10 @@ func main() {
 	// Repositories
 	projectRepo := repositories.NewPostgresProjectRepository(db)
 	activityRepo := repositories.NewPostgresActivityRepository(db)
-	
+
 	// Services
 	activityService := services.NewActivityService(activityRepo, projectRepo)
-	
+
 	// Handlers
 	projectHandler := handlers.NewProjectHandler(projectRepo)
 	activityHandler := handlers.NewActivityHandler(activityService)

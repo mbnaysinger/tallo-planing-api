@@ -7,11 +7,12 @@
 package pb
 
 import (
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
+
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -157,7 +158,7 @@ const file_pkg_grpc_proto_person_proto_rawDesc = "" +
 	"identifier\x12\x1b\n" +
 	"\tis_active\x18\x05 \x01(\bR\bisActive2S\n" +
 	"\rPersonService\x12B\n" +
-	"\tGetPerson\x12\x18.person.GetPersonRequest\x1a\x19.person.GetPersonResponse\"\x00B6Z4github.com/mbnaysinger/tallo-planing-api/pkg/grpc/pbb\x06proto3"
+	"\tGetPerson\x12\x18.person.GetPersonRequest\x1a\x19.person.GetPersonResponse\"\x00B6Z4github.com/mbnaysinger/tallo-planning-api/pkg/grpc/pbb\x06proto3"
 
 var (
 	file_pkg_grpc_proto_person_proto_rawDescOnce sync.Once

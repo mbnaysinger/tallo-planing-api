@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	"github.com/mbnaysinger/tallo-planing-api/internal/core/domain"
+	"github.com/mbnaysinger/tallo-planning-api/internal/core/domain"
 )
 
 type PostgresWeeklySummaryRepository struct {

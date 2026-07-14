@@ -1,4 +1,4 @@
-module github.com/mbnaysinger/tallo-planing-api
+module github.com/mbnaysinger/tallo-planning-api
 
 go 1.26.5
 

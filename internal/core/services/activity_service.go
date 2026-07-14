@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/mbnaysinger/tallo-planing-api/internal/core/domain"
+	"github.com/mbnaysinger/tallo-planning-api/internal/core/domain"
 )
 
 var (
-	ErrInvalidActivity = errors.New("invalid activity data")
+	ErrInvalidActivity  = errors.New("invalid activity data")
 	ErrActivityNotFound = errors.New("activity not found")
 )
 
@@ -64,7 +64,7 @@ func (s *ActivityService) CreateActivity(ctx context.Context, activity *domain.A
 		colabActivity := *activity // copia rasa
 		colabActivity.ID = ""      // limpa ID para gerar novo
 		colabActivity.PersonID = colabID
-		
+
 		if err := s.validateActivityData(&colabActivity); err != nil {
 			return nil, err
 		}

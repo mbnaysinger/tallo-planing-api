@@ -3,7 +3,7 @@ package handlers
 import (
 	"net/http"
 
-	"github.com/mbnaysinger/tallo-planing-api/internal/adapters/middlewares"
+	"github.com/mbnaysinger/tallo-planning-api/internal/adapters/middlewares"
 )
 
 func SetupRoutes(
@@ -16,7 +16,7 @@ func SetupRoutes(
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status": "UP", "message": "Serviço tallo-planing-api operando normalmente"}`))
+		w.Write([]byte(`{"status": "UP", "message": "Serviço tallo-planning-api operando normalmente"}`))
 	})
 
 	// Protected routes

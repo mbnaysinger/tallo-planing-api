@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package person;
 
-option go_package = "github.com/mbnaysinger/tallo-planing-api/pkg/grpc/pb";
+option go_package = "github.com/mbnaysinger/tallo-planning-api/pkg/grpc/pb";
 
 service PersonService {
   rpc GetPerson(GetPersonRequest) returns (GetPersonResponse) {}

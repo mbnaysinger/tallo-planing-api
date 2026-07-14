@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/mbnaysinger/tallo-planing-api/internal/core/services"
+	"github.com/mbnaysinger/tallo-planning-api/internal/core/services"
 )
 
 type ActivityHandler struct {

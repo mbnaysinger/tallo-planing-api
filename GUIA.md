@@ -19,7 +19,7 @@ O projeto foi desacoplado do monolito original e agora atua de forma independent
 A comunicação com o `nayz-auth` é feita via gRPC. O contrato universal que dita como a comunicação ocorre fica no arquivo: `pkg/grpc/proto/person.proto`.
 
 **Por que usamos gRPC?**
-O gRPC cria um canal de rede direto (multiplexado via HTTP/2) que transmite dados em binário (Protobuf), o que é infinitamente mais rápido e leve do que requisições REST com JSON. O `tallo-planing-api` age como **Cliente**, e sempre que precisa do nome de uma pessoa associada a uma atividade, ele dispara uma chamada ultrarrápida para o **Servidor** (`nayz-auth`).
+O gRPC cria um canal de rede direto (multiplexado via HTTP/2) que transmite dados em binário (Protobuf), o que é infinitamente mais rápido e leve do que requisições REST com JSON. O `tallo-planning-api` age como **Cliente**, e sempre que precisa do nome de uma pessoa associada a uma atividade, ele dispara uma chamada ultrarrápida para o **Servidor** (`nayz-auth`).
 
 ### Gerando os Arquivos de Contrato (Protobuf)
 Sempre que o arquivo `.proto` sofrer alguma alteração (ex: adição de novos campos), é obrigatório gerar novamente o código Go que traduz essa planta.
@@ -35,7 +35,7 @@ Sempre que o arquivo `.proto` sofrer alguma alteração (ex: adição de novos c
 
 **Comando de Geração (Rode na raiz do projeto):**
 ```bash
-protoc --go_out=. --go_opt=module=github.com/mbnaysinger/tallo-planing-api --go-grpc_out=. --go-grpc_opt=module=github.com/mbnaysinger/tallo-planing-api pkg/grpc/proto/person.proto
+protoc --go_out=. --go_opt=module=github.com/mbnaysinger/tallo-planning-api --go-grpc_out=. --go-grpc_opt=module=github.com/mbnaysinger/tallo-planning-api pkg/grpc/proto/person.proto
 ```
 *Isto atualizará os arquivos na pasta `pkg/grpc/pb`.*
 
@@ -74,20 +74,20 @@ go mod tidy
 ### Rodar o Projeto (Desenvolvimento)
 Este comando levanta o servidor HTTP na porta especificada no `.env` (padrão 8081) e executa as migrações do banco de dados automaticamente.
 ```bash
-go run cmd/tallo-planing-api/main.go
+go run cmd/tallo-planning-api/main.go
 ```
 
 ### Compilar para Produção
 Gera o binário executável final, que é autossuficiente (não depende da pasta de código fonte e nem de compiladores como o `protoc`).
 ```bash
-go build -o bin/api cmd/tallo-planing-api/main.go
+go build -o bin/api cmd/tallo-planning-api/main.go
 ```
 
 ---
 
 ## 5. Estrutura de Pastas (Clean Architecture)
 
-- **`cmd/tallo-planing-api/main.go`**: O ponto de entrada. Aqui as variáveis sobem, conexões de banco se abrem e as dependências são injetadas (Injeção de Dependência Manual).
+- **`cmd/tallo-planning-api/main.go`**: O ponto de entrada. Aqui as variáveis sobem, conexões de banco se abrem e as dependências são injetadas (Injeção de Dependência Manual).
 - **`internal/core/domain`**: Entidades puras e Interfaces dos Repositórios. Aqui nada depende do mundo exterior (nem BD, nem HTTP).
 - **`internal/core/services`**: A inteligência do negócio (Validações, regras de clonagem, orquestração).
 - **`internal/adapters/repositories`**: Comunicação suja com o mundo exterior. É onde as SQL Queries do Postgres residem.

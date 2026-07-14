@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	pb "github.com/mbnaysinger/tallo-planing-api/pkg/grpc/pb"
+	pb "github.com/mbnaysinger/tallo-planning-api/pkg/grpc/pb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
