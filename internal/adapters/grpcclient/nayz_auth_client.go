@@ -17,7 +17,7 @@ type NayzAuthClient struct {
 
 func NewNayzAuthClient(serverAddr string) (*NayzAuthClient, error) {
 	// Usando insecure temporariamente para o ambiente local
-	conn, err := grpc.Dial(serverAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(serverAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		slog.Error("Failed to connect to nayz-auth gRPC server", "error", err)
 		return nil, err
@@ -46,4 +46,16 @@ func (c *NayzAuthClient) GetPersonDetails(ctx context.Context, personID string) 
 	}
 
 	return c.personClient.GetPerson(ctx, req)
+}
+
+// GetPersonsByIds resolve várias pessoas em uma única chamada (montagem do board sem N+1)
+func (c *NayzAuthClient) GetPersonsByIds(ctx context.Context, personIDs []string) ([]*pb.Person, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	resp, err := c.personClient.GetPersonsByIds(ctx, &pb.GetPersonsByIdsRequest{PersonIds: personIDs})
+	if err != nil {
+		return nil, err
+	}
+	return resp.Persons, nil
 }

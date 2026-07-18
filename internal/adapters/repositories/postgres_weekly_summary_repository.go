@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/mbnaysinger/tallo-planning-api/internal/core/domain"
 )
 
@@ -41,6 +42,16 @@ func (r *PostgresWeeklySummaryRepository) FindByPersonAndWeek(ctx context.Contex
 		return nil, err
 	}
 	return &s, nil
+}
+
+func (r *PostgresWeeklySummaryRepository) FindByWeek(ctx context.Context, week string, personIDs []string) ([]*domain.WeeklySummary, error) {
+	var summaries []*domain.WeeklySummary
+	if len(personIDs) == 0 {
+		err := r.db.SelectContext(ctx, &summaries, `SELECT * FROM weekly_summaries WHERE week = $1`, week)
+		return summaries, err
+	}
+	err := r.db.SelectContext(ctx, &summaries, `SELECT * FROM weekly_summaries WHERE week = $1 AND person_id = ANY($2)`, week, pq.Array(personIDs))
+	return summaries, err
 }
 
 func (r *PostgresWeeklySummaryRepository) Update(ctx context.Context, s *domain.WeeklySummary) error {

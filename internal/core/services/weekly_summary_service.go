@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
 	"github.com/mbnaysinger/tallo-planning-api/internal/core/domain"
 )
@@ -14,25 +16,30 @@ func NewWeeklySummaryService(summaryRepo domain.WeeklySummaryRepository) *Weekly
 	return &WeeklySummaryService{summaryRepo: summaryRepo}
 }
 
-func (s *WeeklySummaryService) GetInitialLoadData(ctx context.Context, personIDs []string, week string) ([]*domain.WeeklySummary, error) {
-	if len(personIDs) == 0 {
-		return []*domain.WeeklySummary{}, nil
+// GetByWeek retorna os resumos da semana em uma única consulta (sem N+1)
+func (s *WeeklySummaryService) GetByWeek(ctx context.Context, week string, personIDs []string) ([]*domain.WeeklySummary, error) {
+	summaries, err := s.summaryRepo.FindByWeek(ctx, week, personIDs)
+	if err != nil {
+		return nil, err
 	}
-
-	var results []*domain.WeeklySummary
-	for _, pid := range personIDs {
-		summary, err := s.summaryRepo.FindByPersonAndWeek(ctx, pid, week)
-		if err != nil {
-			return nil, err
-		}
-		if summary != nil {
-			results = append(results, summary)
-		}
+	if summaries == nil {
+		summaries = []*domain.WeeklySummary{}
 	}
-	return results, nil
+	return summaries, nil
 }
 
-func (s *WeeklySummaryService) SaveSummary(ctx context.Context, summary *domain.WeeklySummary) (*domain.WeeklySummary, error) {
+// SaveSummary faz upsert do resumo da semana de uma pessoa (exclusivo do ADMIN, regramento do monolito)
+func (s *WeeklySummaryService) SaveSummary(ctx context.Context, actor domain.Actor, summary *domain.WeeklySummary) (*domain.WeeklySummary, error) {
+	if !actor.IsAdmin {
+		return nil, fmt.Errorf("%w: apenas administradores podem registrar a revisão da semana", ErrForbidden)
+	}
+	if summary.PersonID == "" || summary.Week == "" {
+		return nil, fmt.Errorf("%w: person_id e week são obrigatórios", ErrInvalidBoardRequest)
+	}
+	if strings.TrimSpace(summary.Comment) == "" {
+		return nil, fmt.Errorf("%w: o comentário é obrigatório", ErrInvalidBoardRequest)
+	}
+
 	existing, err := s.summaryRepo.FindByPersonAndWeek(ctx, summary.PersonID, summary.Week)
 	if err != nil {
 		return nil, err

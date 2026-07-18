@@ -9,6 +9,9 @@ import (
 func SetupRoutes(
 	projectHandler *ProjectHandler,
 	activityHandler *ActivityHandler,
+	boardHandler *BoardHandler,
+	summaryHandler *WeeklySummaryHandler,
+	squadHandler *SquadHandler,
 	authMiddleware *middlewares.AuthMiddleware,
 ) *http.ServeMux {
 	mux := http.NewServeMux()
@@ -19,11 +22,38 @@ func SetupRoutes(
 		w.Write([]byte(`{"status": "UP", "message": "Serviço tallo-planning-api operando normalmente"}`))
 	})
 
-	// Protected routes
-	mux.HandleFunc("GET /api/v1/projects", authMiddleware.RequireAuth(projectHandler.List))
-	mux.HandleFunc("POST /api/v1/projects", authMiddleware.RequireAuth(projectHandler.Create))
+	requireAuth := authMiddleware.RequireAuth
+	requireAdmin := func(next http.HandlerFunc) http.HandlerFunc {
+		return authMiddleware.RequireRole(middlewares.RoleAdmin, next)
+	}
 
-	mux.HandleFunc("POST /api/v1/activities/{id}/clone", authMiddleware.RequireAuth(activityHandler.Clone))
+	// ---- Board (carga agregada da semana) ----
+	mux.HandleFunc("GET /api/v1/board", requireAuth(boardHandler.Get))
+
+	// ---- Activities ----
+	// Ownership e regras por perfil são validados nos services (autorização no backend)
+	mux.HandleFunc("POST /api/v1/activities", requireAuth(activityHandler.Create))
+	mux.HandleFunc("PUT /api/v1/activities/{id}", requireAuth(activityHandler.Update))
+	mux.HandleFunc("PATCH /api/v1/activities/{id}/status", requireAuth(activityHandler.UpdateStatus))
+	mux.HandleFunc("DELETE /api/v1/activities/{id}", requireAuth(activityHandler.Delete))
+	mux.HandleFunc("POST /api/v1/activities/{id}/clone", requireAuth(activityHandler.Clone))
+	mux.HandleFunc("POST /api/v1/activities/reorder", requireAuth(activityHandler.Reorder))
+	mux.HandleFunc("POST /api/v1/activities/move-and-reorder", requireAuth(activityHandler.MoveAndReorder))
+
+	// ---- Weekly Summary (Revisão da Semana — ADMIN) ----
+	mux.HandleFunc("PUT /api/v1/weekly-summaries", requireAdmin(summaryHandler.Save))
+
+	// ---- Squads (gestão ADMIN; listagem para filtros também é ADMIN) ----
+	mux.HandleFunc("GET /api/v1/squads", requireAdmin(squadHandler.List))
+	mux.HandleFunc("POST /api/v1/squads", requireAdmin(squadHandler.Create))
+	mux.HandleFunc("PUT /api/v1/squads/{id}", requireAdmin(squadHandler.Update))
+	mux.HandleFunc("DELETE /api/v1/squads/{id}", requireAdmin(squadHandler.Delete))
+	mux.HandleFunc("POST /api/v1/squads/{id}/members", requireAdmin(squadHandler.AddMember))
+	mux.HandleFunc("DELETE /api/v1/squads/{id}/members/{person_id}", requireAdmin(squadHandler.RemoveMember))
+
+	// ---- Projects ----
+	mux.HandleFunc("GET /api/v1/projects", requireAuth(projectHandler.List))
+	mux.HandleFunc("POST /api/v1/projects", requireAdmin(projectHandler.Create))
 
 	return mux
 }

@@ -28,7 +28,8 @@ type Activity struct {
 	Type         ActivityType   `json:"type" db:"type"`
 	IsDeviation  bool           `json:"is_deviation" db:"is_deviation"`
 	ProjectID    *string        `json:"project_id" db:"project_id"`
-	JiraDesc     *string        `json:"jira_desc" db:"jira_desc"`
+	Description  *string        `json:"description" db:"description"` // Markdown livre, sem limite
+
 	TimePlanned  float64        `json:"time_planned" db:"time_planned"`
 	TimeExecuted float64        `json:"time_executed" db:"time_executed"`
 	Status       ActivityStatus `json:"status" db:"status"`

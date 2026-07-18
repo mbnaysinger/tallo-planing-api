@@ -6,6 +6,8 @@ option go_package = "github.com/mbnaysinger/tallo-planning-api/pkg/grpc/pb";
 
 service PersonService {
   rpc GetPerson(GetPersonRequest) returns (GetPersonResponse) {}
+  // Busca em lote: uma chamada resolve todas as pessoas do board (evita N+1)
+  rpc GetPersonsByIds(GetPersonsByIdsRequest) returns (GetPersonsByIdsResponse) {}
 }
 
 message GetPersonRequest {
@@ -18,4 +20,20 @@ message GetPersonResponse {
   string name = 3;
   string identifier = 4;
   bool is_active = 5;
+}
+
+message GetPersonsByIdsRequest {
+  repeated string person_ids = 1;
+}
+
+message Person {
+  string id = 1;
+  string user_id = 2;
+  string name = 3;
+  string identifier = 4;
+  bool is_active = 5;
+}
+
+message GetPersonsByIdsResponse {
+  repeated Person persons = 1;
 }

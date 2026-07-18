@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             v7.35.1
-// source: pkg/grpc/proto/person.proto
+// source: person.proto
 
 package pb
 
@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PersonService_GetPerson_FullMethodName = "/person.PersonService/GetPerson"
+	PersonService_GetPerson_FullMethodName       = "/person.PersonService/GetPerson"
+	PersonService_GetPersonsByIds_FullMethodName = "/person.PersonService/GetPersonsByIds"
 )
 
 // PersonServiceClient is the client API for PersonService service.
@@ -27,6 +28,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PersonServiceClient interface {
 	GetPerson(ctx context.Context, in *GetPersonRequest, opts ...grpc.CallOption) (*GetPersonResponse, error)
+	// Busca em lote: uma chamada resolve todas as pessoas do board (evita N+1)
+	GetPersonsByIds(ctx context.Context, in *GetPersonsByIdsRequest, opts ...grpc.CallOption) (*GetPersonsByIdsResponse, error)
 }
 
 type personServiceClient struct {
@@ -47,11 +50,23 @@ func (c *personServiceClient) GetPerson(ctx context.Context, in *GetPersonReques
 	return out, nil
 }
 
+func (c *personServiceClient) GetPersonsByIds(ctx context.Context, in *GetPersonsByIdsRequest, opts ...grpc.CallOption) (*GetPersonsByIdsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPersonsByIdsResponse)
+	err := c.cc.Invoke(ctx, PersonService_GetPersonsByIds_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PersonServiceServer is the server API for PersonService service.
 // All implementations must embed UnimplementedPersonServiceServer
 // for forward compatibility.
 type PersonServiceServer interface {
 	GetPerson(context.Context, *GetPersonRequest) (*GetPersonResponse, error)
+	// Busca em lote: uma chamada resolve todas as pessoas do board (evita N+1)
+	GetPersonsByIds(context.Context, *GetPersonsByIdsRequest) (*GetPersonsByIdsResponse, error)
 	mustEmbedUnimplementedPersonServiceServer()
 }
 
@@ -64,6 +79,9 @@ type UnimplementedPersonServiceServer struct{}
 
 func (UnimplementedPersonServiceServer) GetPerson(context.Context, *GetPersonRequest) (*GetPersonResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPerson not implemented")
+}
+func (UnimplementedPersonServiceServer) GetPersonsByIds(context.Context, *GetPersonsByIdsRequest) (*GetPersonsByIdsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPersonsByIds not implemented")
 }
 func (UnimplementedPersonServiceServer) mustEmbedUnimplementedPersonServiceServer() {}
 func (UnimplementedPersonServiceServer) testEmbeddedByValue()                       {}
@@ -104,6 +122,24 @@ func _PersonService_GetPerson_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PersonService_GetPersonsByIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPersonsByIdsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonServiceServer).GetPersonsByIds(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PersonService_GetPersonsByIds_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonServiceServer).GetPersonsByIds(ctx, req.(*GetPersonsByIdsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PersonService_ServiceDesc is the grpc.ServiceDesc for PersonService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -115,7 +151,11 @@ var PersonService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetPerson",
 			Handler:    _PersonService_GetPerson_Handler,
 		},
+		{
+			MethodName: "GetPersonsByIds",
+			Handler:    _PersonService_GetPersonsByIds_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "pkg/grpc/proto/person.proto",
+	Metadata: "person.proto",
 }

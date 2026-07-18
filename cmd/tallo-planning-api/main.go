@@ -35,7 +35,8 @@ func main() {
 		os.Exit(1)
 	}
 	if jwtSecret == "" {
-		jwtSecret = "XV}WhD,}d#%NTo9T6;i],PJezLlH|$Z#EM-;fJ@3vKS"
+		slog.Error("Variável JWT_SECRET ausente. Deve ser idêntica à do nayz-auth.")
+		os.Exit(1)
 	}
 	if nayzAuthGrpcUrl == "" {
 		nayzAuthGrpcUrl = "localhost:50051"
@@ -48,29 +49,44 @@ func main() {
 	authClient, err := grpcclient.NewNayzAuthClient(nayzAuthGrpcUrl)
 	if err != nil {
 		slog.Error("Falha ao iniciar gRPC Client", "erro", err)
-	} else {
-		defer authClient.Close()
+		os.Exit(1)
 	}
+	defer authClient.Close()
 
 	// Repositories
 	projectRepo := repositories.NewPostgresProjectRepository(db)
 	activityRepo := repositories.NewPostgresActivityRepository(db)
+	summaryRepo := repositories.NewPostgresWeeklySummaryRepository(db)
+	squadRepo := repositories.NewPostgresSquadRepository(db)
+
+	// Adapters de integração
+	personProvider := grpcclient.NewPersonProvider(authClient)
 
 	// Services
 	activityService := services.NewActivityService(activityRepo, projectRepo)
+	boardService := services.NewBoardService(activityRepo, summaryRepo, squadRepo, personProvider)
+	summaryService := services.NewWeeklySummaryService(summaryRepo)
+	squadService := services.NewSquadService(squadRepo)
 
 	// Handlers
 	projectHandler := handlers.NewProjectHandler(projectRepo)
 	activityHandler := handlers.NewActivityHandler(activityService)
+	boardHandler := handlers.NewBoardHandler(boardService)
+	summaryHandler := handlers.NewWeeklySummaryHandler(summaryService)
+	squadHandler := handlers.NewSquadHandler(squadService)
 
 	authMiddleware := middlewares.NewAuthMiddleware(jwtSecret)
-	mux := handlers.SetupRoutes(projectHandler, activityHandler, authMiddleware)
+	mux := handlers.SetupRoutes(projectHandler, activityHandler, boardHandler, summaryHandler, squadHandler, authMiddleware)
 
 	loggedRouter := middlewares.LoggerMiddleware(mux)
 	corsRouter := middlewares.CorsMiddleware(loggedRouter)
 
-	slog.Info("Servidor escutando chamadas", slog.Int("port", 8081))
-	if err := http.ListenAndServe(":8081", corsRouter); err != nil {
+	httpPort := os.Getenv("PORT")
+	if httpPort == "" {
+		httpPort = "8081"
+	}
+	slog.Info("Servidor escutando chamadas", slog.String("port", httpPort))
+	if err := http.ListenAndServe(":"+httpPort, corsRouter); err != nil {
 		slog.Error("Falha crítica no servidor Web", "erro", err.Error())
 		os.Exit(1)
 	}

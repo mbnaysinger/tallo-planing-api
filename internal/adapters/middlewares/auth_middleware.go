@@ -6,12 +6,47 @@ import (
 	"strings"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/mbnaysinger/tallo-planning-api/internal/core/domain"
+)
+
+// Roles da aplicação TALLO-PLANNING no nayz-auth
+const (
+	RoleAdmin = "ADMIN"
+	RoleUser  = "USER"
 )
 
 type CustomClaims struct {
-	AppID string   `json:"app_id"`
-	Roles []string `json:"roles"`
+	AppID    string   `json:"app_id"`
+	Roles    []string `json:"roles"`
+	PersonID string   `json:"person_id"`
+	Name     string   `json:"name"`
 	jwt.RegisteredClaims
+}
+
+// Actor converte os claims no ator de domínio usado pelos services para autorização
+func (c *CustomClaims) Actor() domain.Actor {
+	isAdmin := false
+	for _, role := range c.Roles {
+		if role == RoleAdmin {
+			isAdmin = true
+			break
+		}
+	}
+	return domain.Actor{
+		UserID:   c.Subject,
+		PersonID: c.PersonID,
+		Name:     c.Name,
+		IsAdmin:  isAdmin,
+	}
+}
+
+// ActorFromRequest recupera o ator injetado pelo RequireAuth
+func ActorFromRequest(r *http.Request) (domain.Actor, bool) {
+	claims, ok := r.Context().Value(ClaimsContextKey).(*CustomClaims)
+	if !ok {
+		return domain.Actor{}, false
+	}
+	return claims.Actor(), true
 }
 
 // Definimos um tipo customizado para a chave do contexto para evitar colisões
@@ -43,7 +78,7 @@ func (m *AuthMiddleware) RequireAuth(next http.HandlerFunc) http.HandlerFunc {
 		claims := &CustomClaims{}
 		token, err := jwt.ParseWithClaims(tokenString, claims, func(t *jwt.Token) (interface{}, error) {
 			return m.jwtSecret, nil
-		})
+		}, jwt.WithValidMethods([]string{"HS256"}))
 
 		if err != nil || !token.Valid {
 			http.Error(w, `{"error": "Token inválido, expirado ou assinatura corrompida"}`, http.StatusUnauthorized)

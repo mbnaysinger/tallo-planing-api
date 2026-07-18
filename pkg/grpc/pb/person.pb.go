@@ -2,17 +2,16 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.35.1
-// source: pkg/grpc/proto/person.proto
+// source: person.proto
 
 package pb
 
 import (
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
-
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -31,7 +30,7 @@ type GetPersonRequest struct {
 
 func (x *GetPersonRequest) Reset() {
 	*x = GetPersonRequest{}
-	mi := &file_pkg_grpc_proto_person_proto_msgTypes[0]
+	mi := &file_person_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +42,7 @@ func (x *GetPersonRequest) String() string {
 func (*GetPersonRequest) ProtoMessage() {}
 
 func (x *GetPersonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_grpc_proto_person_proto_msgTypes[0]
+	mi := &file_person_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +55,7 @@ func (x *GetPersonRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPersonRequest.ProtoReflect.Descriptor instead.
 func (*GetPersonRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_grpc_proto_person_proto_rawDescGZIP(), []int{0}
+	return file_person_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetPersonRequest) GetPersonId() string {
@@ -79,7 +78,7 @@ type GetPersonResponse struct {
 
 func (x *GetPersonResponse) Reset() {
 	*x = GetPersonResponse{}
-	mi := &file_pkg_grpc_proto_person_proto_msgTypes[1]
+	mi := &file_person_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -91,7 +90,7 @@ func (x *GetPersonResponse) String() string {
 func (*GetPersonResponse) ProtoMessage() {}
 
 func (x *GetPersonResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_grpc_proto_person_proto_msgTypes[1]
+	mi := &file_person_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -104,7 +103,7 @@ func (x *GetPersonResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPersonResponse.ProtoReflect.Descriptor instead.
 func (*GetPersonResponse) Descriptor() ([]byte, []int) {
-	return file_pkg_grpc_proto_person_proto_rawDescGZIP(), []int{1}
+	return file_person_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetPersonResponse) GetId() string {
@@ -142,11 +141,175 @@ func (x *GetPersonResponse) GetIsActive() bool {
 	return false
 }
 
-var File_pkg_grpc_proto_person_proto protoreflect.FileDescriptor
+type GetPersonsByIdsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PersonIds     []string               `protobuf:"bytes,1,rep,name=person_ids,json=personIds,proto3" json:"person_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
 
-const file_pkg_grpc_proto_person_proto_rawDesc = "" +
+func (x *GetPersonsByIdsRequest) Reset() {
+	*x = GetPersonsByIdsRequest{}
+	mi := &file_person_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPersonsByIdsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPersonsByIdsRequest) ProtoMessage() {}
+
+func (x *GetPersonsByIdsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_person_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPersonsByIdsRequest.ProtoReflect.Descriptor instead.
+func (*GetPersonsByIdsRequest) Descriptor() ([]byte, []int) {
+	return file_person_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetPersonsByIdsRequest) GetPersonIds() []string {
+	if x != nil {
+		return x.PersonIds
+	}
+	return nil
+}
+
+type Person struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Identifier    string                 `protobuf:"bytes,4,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	IsActive      bool                   `protobuf:"varint,5,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Person) Reset() {
+	*x = Person{}
+	mi := &file_person_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Person) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Person) ProtoMessage() {}
+
+func (x *Person) ProtoReflect() protoreflect.Message {
+	mi := &file_person_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Person.ProtoReflect.Descriptor instead.
+func (*Person) Descriptor() ([]byte, []int) {
+	return file_person_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Person) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Person) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *Person) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Person) GetIdentifier() string {
+	if x != nil {
+		return x.Identifier
+	}
+	return ""
+}
+
+func (x *Person) GetIsActive() bool {
+	if x != nil {
+		return x.IsActive
+	}
+	return false
+}
+
+type GetPersonsByIdsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Persons       []*Person              `protobuf:"bytes,1,rep,name=persons,proto3" json:"persons,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPersonsByIdsResponse) Reset() {
+	*x = GetPersonsByIdsResponse{}
+	mi := &file_person_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPersonsByIdsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPersonsByIdsResponse) ProtoMessage() {}
+
+func (x *GetPersonsByIdsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_person_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPersonsByIdsResponse.ProtoReflect.Descriptor instead.
+func (*GetPersonsByIdsResponse) Descriptor() ([]byte, []int) {
+	return file_person_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetPersonsByIdsResponse) GetPersons() []*Person {
+	if x != nil {
+		return x.Persons
+	}
+	return nil
+}
+
+var File_person_proto protoreflect.FileDescriptor
+
+const file_person_proto_rawDesc = "" +
 	"\n" +
-	"\x1bpkg/grpc/proto/person.proto\x12\x06person\"/\n" +
+	"\fperson.proto\x12\x06person\"/\n" +
 	"\x10GetPersonRequest\x12\x1b\n" +
 	"\tperson_id\x18\x01 \x01(\tR\bpersonId\"\x8d\x01\n" +
 	"\x11GetPersonResponse\x12\x0e\n" +
@@ -156,57 +319,77 @@ const file_pkg_grpc_proto_person_proto_rawDesc = "" +
 	"\n" +
 	"identifier\x18\x04 \x01(\tR\n" +
 	"identifier\x12\x1b\n" +
-	"\tis_active\x18\x05 \x01(\bR\bisActive2S\n" +
+	"\tis_active\x18\x05 \x01(\bR\bisActive\"7\n" +
+	"\x16GetPersonsByIdsRequest\x12\x1d\n" +
+	"\n" +
+	"person_ids\x18\x01 \x03(\tR\tpersonIds\"\x82\x01\n" +
+	"\x06Person\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1e\n" +
+	"\n" +
+	"identifier\x18\x04 \x01(\tR\n" +
+	"identifier\x12\x1b\n" +
+	"\tis_active\x18\x05 \x01(\bR\bisActive\"C\n" +
+	"\x17GetPersonsByIdsResponse\x12(\n" +
+	"\apersons\x18\x01 \x03(\v2\x0e.person.PersonR\apersons2\xa9\x01\n" +
 	"\rPersonService\x12B\n" +
-	"\tGetPerson\x12\x18.person.GetPersonRequest\x1a\x19.person.GetPersonResponse\"\x00B6Z4github.com/mbnaysinger/tallo-planning-api/pkg/grpc/pbb\x06proto3"
+	"\tGetPerson\x12\x18.person.GetPersonRequest\x1a\x19.person.GetPersonResponse\"\x00\x12T\n" +
+	"\x0fGetPersonsByIds\x12\x1e.person.GetPersonsByIdsRequest\x1a\x1f.person.GetPersonsByIdsResponse\"\x00B7Z5github.com/mbnaysinger/tallo-planning-api/pkg/grpc/pbb\x06proto3"
 
 var (
-	file_pkg_grpc_proto_person_proto_rawDescOnce sync.Once
-	file_pkg_grpc_proto_person_proto_rawDescData []byte
+	file_person_proto_rawDescOnce sync.Once
+	file_person_proto_rawDescData []byte
 )
 
-func file_pkg_grpc_proto_person_proto_rawDescGZIP() []byte {
-	file_pkg_grpc_proto_person_proto_rawDescOnce.Do(func() {
-		file_pkg_grpc_proto_person_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_pkg_grpc_proto_person_proto_rawDesc), len(file_pkg_grpc_proto_person_proto_rawDesc)))
+func file_person_proto_rawDescGZIP() []byte {
+	file_person_proto_rawDescOnce.Do(func() {
+		file_person_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_person_proto_rawDesc), len(file_person_proto_rawDesc)))
 	})
-	return file_pkg_grpc_proto_person_proto_rawDescData
+	return file_person_proto_rawDescData
 }
 
-var file_pkg_grpc_proto_person_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
-var file_pkg_grpc_proto_person_proto_goTypes = []any{
-	(*GetPersonRequest)(nil),  // 0: person.GetPersonRequest
-	(*GetPersonResponse)(nil), // 1: person.GetPersonResponse
+var file_person_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_person_proto_goTypes = []any{
+	(*GetPersonRequest)(nil),        // 0: person.GetPersonRequest
+	(*GetPersonResponse)(nil),       // 1: person.GetPersonResponse
+	(*GetPersonsByIdsRequest)(nil),  // 2: person.GetPersonsByIdsRequest
+	(*Person)(nil),                  // 3: person.Person
+	(*GetPersonsByIdsResponse)(nil), // 4: person.GetPersonsByIdsResponse
 }
-var file_pkg_grpc_proto_person_proto_depIdxs = []int32{
-	0, // 0: person.PersonService.GetPerson:input_type -> person.GetPersonRequest
-	1, // 1: person.PersonService.GetPerson:output_type -> person.GetPersonResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+var file_person_proto_depIdxs = []int32{
+	3, // 0: person.GetPersonsByIdsResponse.persons:type_name -> person.Person
+	0, // 1: person.PersonService.GetPerson:input_type -> person.GetPersonRequest
+	2, // 2: person.PersonService.GetPersonsByIds:input_type -> person.GetPersonsByIdsRequest
+	1, // 3: person.PersonService.GetPerson:output_type -> person.GetPersonResponse
+	4, // 4: person.PersonService.GetPersonsByIds:output_type -> person.GetPersonsByIdsResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
-func init() { file_pkg_grpc_proto_person_proto_init() }
-func file_pkg_grpc_proto_person_proto_init() {
-	if File_pkg_grpc_proto_person_proto != nil {
+func init() { file_person_proto_init() }
+func file_person_proto_init() {
+	if File_person_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_grpc_proto_person_proto_rawDesc), len(file_pkg_grpc_proto_person_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_person_proto_rawDesc), len(file_person_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_pkg_grpc_proto_person_proto_goTypes,
-		DependencyIndexes: file_pkg_grpc_proto_person_proto_depIdxs,
-		MessageInfos:      file_pkg_grpc_proto_person_proto_msgTypes,
+		GoTypes:           file_person_proto_goTypes,
+		DependencyIndexes: file_person_proto_depIdxs,
+		MessageInfos:      file_person_proto_msgTypes,
 	}.Build()
-	File_pkg_grpc_proto_person_proto = out.File
-	file_pkg_grpc_proto_person_proto_goTypes = nil
-	file_pkg_grpc_proto_person_proto_depIdxs = nil
+	File_person_proto = out.File
+	file_person_proto_goTypes = nil
+	file_person_proto_depIdxs = nil
 }
