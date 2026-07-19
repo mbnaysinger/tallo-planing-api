@@ -128,9 +128,18 @@ func (s *ActivityService) UpdateActivity(ctx context.Context, actor domain.Actor
 		return nil, fmt.Errorf("%w: a atividade pertence a outra pessoa", ErrForbidden)
 	}
 
-	if !actor.IsAdmin {
-		// Campos read-only para USER: preserva os valores existentes
+	// Edição nunca troca a pessoa por omissão: payload sem person_id herda o existente
+	if incoming.PersonID == "" {
 		incoming.PersonID = existing.PersonID
+	}
+
+	// Não-admin (USER e USER-FULL) nunca transfere a atividade para outra pessoa
+	if !actor.IsAdmin {
+		incoming.PersonID = existing.PersonID
+	}
+
+	// Restrições exclusivas do USER comum: tipo/projeto read-only e data presa à própria semana
+	if !actor.FullPowers() {
 		incoming.Type = existing.Type
 		incoming.ProjectID = existing.ProjectID
 
@@ -170,7 +179,34 @@ func (s *ActivityService) UpdateActivity(ctx context.Context, actor domain.Actor
 	return incoming, nil
 }
 
-func (s *ActivityService) UpdateStatus(ctx context.Context, actor domain.Actor, id string, status domain.ActivityStatus) (*domain.Activity, error) {
+// UpdateTitle altera apenas o título (edição rápida), respeitando ownership
+func (s *ActivityService) UpdateTitle(ctx context.Context, actor domain.Actor, id string, title string) (*domain.Activity, error) {
+	if len(strings.TrimSpace(title)) < 3 {
+		return nil, fmt.Errorf("%w: O título da atividade é obrigatório e deve ter pelo menos 3 caracteres", ErrInvalidActivity)
+	}
+
+	existing, err := s.activityRepo.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if existing == nil {
+		return nil, ErrActivityNotFound
+	}
+	if !actor.CanActOn(existing.PersonID) {
+		return nil, fmt.Errorf("%w: a atividade pertence a outra pessoa", ErrForbidden)
+	}
+
+	existing.Title = strings.TrimSpace(title)
+	if err := s.activityRepo.Update(ctx, existing); err != nil {
+		return nil, err
+	}
+	return existing, nil
+}
+
+// UpdateStatus muda o status e, opcionalmente, o tempo executado na mesma operação.
+// Regra de conclusão: ao marcar "concluida", o tempo executado final deve ser > 0
+// (informado nesta chamada ou já registrado antes) — conclusão e apontamento são atômicos.
+func (s *ActivityService) UpdateStatus(ctx context.Context, actor domain.Actor, id string, status domain.ActivityStatus, timeExecuted *float64) (*domain.Activity, error) {
 	switch status {
 	case domain.ActivityStatusPlanned, domain.ActivityStatusDone, domain.ActivityStatusNotDone:
 	default:
@@ -188,6 +224,16 @@ func (s *ActivityService) UpdateStatus(ctx context.Context, actor domain.Actor, 
 		return nil, fmt.Errorf("%w: a atividade pertence a outra pessoa", ErrForbidden)
 	}
 
+	if timeExecuted != nil {
+		if *timeExecuted < 0 {
+			return nil, fmt.Errorf("%w: O tempo executado não pode ser negativo", ErrInvalidActivity)
+		}
+		existing.TimeExecuted = *timeExecuted
+	}
+	if status == domain.ActivityStatusDone && existing.TimeExecuted <= 0 {
+		return nil, fmt.Errorf("%w: Informe o tempo executado para concluir a atividade", ErrInvalidActivity)
+	}
+
 	existing.Status = status
 	if err := s.activityRepo.Update(ctx, existing); err != nil {
 		return nil, err
@@ -195,11 +241,8 @@ func (s *ActivityService) UpdateStatus(ctx context.Context, actor domain.Actor, 
 	return existing, nil
 }
 
-// DeleteActivity é exclusiva do ADMIN (regramento do monolito)
+// DeleteActivity: ADMIN em qualquer raia; USER-FULL apenas nas próprias atividades
 func (s *ActivityService) DeleteActivity(ctx context.Context, actor domain.Actor, id string) error {
-	if !actor.IsAdmin {
-		return fmt.Errorf("%w: apenas administradores podem excluir atividades", ErrForbidden)
-	}
 	existing, err := s.activityRepo.FindByID(ctx, id)
 	if err != nil {
 		return err
@@ -207,21 +250,23 @@ func (s *ActivityService) DeleteActivity(ctx context.Context, actor domain.Actor
 	if existing == nil {
 		return ErrActivityNotFound
 	}
+	if !actor.FullPowers() || !actor.CanActOn(existing.PersonID) {
+		return fmt.Errorf("%w: você não pode excluir esta atividade", ErrForbidden)
+	}
 	return s.activityRepo.Delete(ctx, id)
 }
 
-// CloneActivity é exclusiva do ADMIN (regramento do monolito)
+// CloneActivity: ADMIN em qualquer raia; USER-FULL apenas nas próprias atividades
 func (s *ActivityService) CloneActivity(ctx context.Context, actor domain.Actor, id string) (*domain.Activity, error) {
-	if !actor.IsAdmin {
-		return nil, fmt.Errorf("%w: apenas administradores podem clonar atividades", ErrForbidden)
-	}
-
 	original, err := s.activityRepo.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 	if original == nil {
 		return nil, ErrActivityNotFound
+	}
+	if !actor.FullPowers() || !actor.CanActOn(original.PersonID) {
+		return nil, fmt.Errorf("%w: você não pode clonar esta atividade", ErrForbidden)
 	}
 
 	cloned := *original
@@ -266,7 +311,7 @@ func (s *ActivityService) MoveAndReorder(ctx context.Context, actor domain.Actor
 		return fmt.Errorf("%w: a lista ordenada do dia de destino é obrigatória", ErrInvalidActivity)
 	}
 
-	if !actor.IsAdmin {
+	if !actor.FullPowers() {
 		same, err := domain.SameWeek(targetDate, activity.Date)
 		if err != nil {
 			return fmt.Errorf("%w: %s", ErrInvalidActivity, err.Error())

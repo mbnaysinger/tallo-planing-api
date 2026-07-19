@@ -28,10 +28,11 @@ func (s *WeeklySummaryService) GetByWeek(ctx context.Context, week string, perso
 	return summaries, nil
 }
 
-// SaveSummary faz upsert do resumo da semana de uma pessoa (exclusivo do ADMIN, regramento do monolito)
+// SaveSummary faz upsert do resumo da semana: ADMIN para qualquer pessoa;
+// USER-FULL apenas para a própria semana.
 func (s *WeeklySummaryService) SaveSummary(ctx context.Context, actor domain.Actor, summary *domain.WeeklySummary) (*domain.WeeklySummary, error) {
-	if !actor.IsAdmin {
-		return nil, fmt.Errorf("%w: apenas administradores podem registrar a revisão da semana", ErrForbidden)
+	if !actor.IsAdmin && !(actor.IsFullUser && summary.PersonID == actor.PersonID) {
+		return nil, fmt.Errorf("%w: você não pode registrar a revisão da semana desta pessoa", ErrForbidden)
 	}
 	if summary.PersonID == "" || summary.Week == "" {
 		return nil, fmt.Errorf("%w: person_id e week são obrigatórios", ErrInvalidBoardRequest)

@@ -11,8 +11,9 @@ import (
 
 // Roles da aplicação TALLO-PLANNING no nayz-auth
 const (
-	RoleAdmin = "ADMIN"
-	RoleUser  = "USER"
+	RoleAdmin    = "ADMIN"
+	RoleUser     = "USER"
+	RoleUserFull = "USER-FULL"
 )
 
 type CustomClaims struct {
@@ -25,19 +26,20 @@ type CustomClaims struct {
 
 // Actor converte os claims no ator de domínio usado pelos services para autorização
 func (c *CustomClaims) Actor() domain.Actor {
-	isAdmin := false
-	for _, role := range c.Roles {
-		if role == RoleAdmin {
-			isAdmin = true
-			break
-		}
-	}
-	return domain.Actor{
+	actor := domain.Actor{
 		UserID:   c.Subject,
 		PersonID: c.PersonID,
 		Name:     c.Name,
-		IsAdmin:  isAdmin,
 	}
+	for _, role := range c.Roles {
+		switch role {
+		case RoleAdmin:
+			actor.IsAdmin = true
+		case RoleUserFull:
+			actor.IsFullUser = true
+		}
+	}
+	return actor
 }
 
 // ActorFromRequest recupera o ator injetado pelo RequireAuth

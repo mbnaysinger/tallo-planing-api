@@ -65,8 +65,9 @@ func (m *mockActivityRepo) MoveAndReorder(ctx context.Context, activityID, perso
 }
 
 var (
-	admin = domain.Actor{UserID: "u-admin", PersonID: "p-admin", IsAdmin: true}
-	user  = domain.Actor{UserID: "u-user", PersonID: "p-user", IsAdmin: false}
+	admin    = domain.Actor{UserID: "u-admin", PersonID: "p-admin", IsAdmin: true}
+	user     = domain.Actor{UserID: "u-user", PersonID: "p-user", IsAdmin: false}
+	fullUser = domain.Actor{UserID: "u-full", PersonID: "p-user", IsFullUser: true}
 )
 
 func baseActivity(personID string) *domain.Activity {
@@ -271,6 +272,105 @@ func TestDeleteECloneSomenteAdmin(t *testing.T) {
 	}
 	if err := svc.DeleteActivity(context.Background(), admin, "act-1"); err != nil {
 		t.Errorf("delete por ADMIN deveria funcionar: %v", err)
+	}
+}
+
+func TestUserFullPoderesNaPropriaRaia(t *testing.T) {
+	repo := newMockActivityRepo()
+	own := baseActivity("p-user")
+	own.ID = "act-own"
+	own.Week = "2026-W29"
+	other := baseActivity("p-outra")
+	other.ID = "act-other"
+	repo.byID["act-own"] = own
+	repo.byID["act-other"] = other
+
+	svc := NewActivityService(repo, nil)
+	ctx := context.Background()
+
+	// Edita tipo/projeto da própria atividade (USER comum não pode)
+	incoming := baseActivity("p-user")
+	incoming.Type = domain.ActivityTypeTraining
+	updated, err := svc.UpdateActivity(ctx, fullUser, "act-own", incoming)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.Type != domain.ActivityTypeTraining {
+		t.Error("USER-FULL deveria editar o tipo da própria atividade")
+	}
+
+	// Move a própria atividade para outra semana (USER comum não pode)
+	if err := svc.MoveAndReorder(ctx, fullUser, "act-own", "2026-07-21", []string{"act-own"}); err != nil {
+		t.Errorf("USER-FULL deveria mover cross-week: %v", err)
+	}
+
+	// Clona e exclui a própria atividade
+	if _, err := svc.CloneActivity(ctx, fullUser, "act-own"); err != nil {
+		t.Errorf("USER-FULL deveria clonar a própria atividade: %v", err)
+	}
+	if err := svc.DeleteActivity(ctx, fullUser, "act-own"); err != nil {
+		t.Errorf("USER-FULL deveria excluir a própria atividade: %v", err)
+	}
+
+	// Mas nada disso na raia alheia
+	if _, err := svc.CloneActivity(ctx, fullUser, "act-other"); !errors.Is(err, ErrForbidden) {
+		t.Errorf("clone alheio deveria ser proibido, veio %v", err)
+	}
+	if err := svc.DeleteActivity(ctx, fullUser, "act-other"); !errors.Is(err, ErrForbidden) {
+		t.Errorf("delete alheio deveria ser proibido, veio %v", err)
+	}
+	if _, err := svc.UpdateActivity(ctx, fullUser, "act-other", baseActivity("p-outra")); !errors.Is(err, ErrForbidden) {
+		t.Errorf("update alheio deveria ser proibido, veio %v", err)
+	}
+
+	// E não cria para terceiros nem replica para colaboradores
+	if _, err := svc.CreateActivity(ctx, fullUser, baseActivity("p-outra"), nil); !errors.Is(err, ErrForbidden) {
+		t.Errorf("criar para outro deveria ser proibido, veio %v", err)
+	}
+	if _, err := svc.CreateActivity(ctx, fullUser, baseActivity("p-user"), []string{"p-x"}); !errors.Is(err, ErrForbidden) {
+		t.Errorf("colaboradores deveriam ser proibidos, veio %v", err)
+	}
+}
+
+func TestConcluirExigeTempoExecutado(t *testing.T) {
+	repo := newMockActivityRepo()
+	existing := baseActivity("p-user")
+	existing.ID = "act-1"
+	existing.TimeExecuted = 0
+	repo.byID["act-1"] = existing
+
+	svc := NewActivityService(repo, nil)
+	ctx := context.Background()
+
+	// Concluir sem tempo (nem no payload nem já registrado) → inválido
+	if _, err := svc.UpdateStatus(ctx, user, "act-1", domain.ActivityStatusDone, nil); !errors.Is(err, ErrInvalidActivity) {
+		t.Errorf("concluir sem tempo deveria falhar, veio %v", err)
+	}
+
+	// Concluir informando o tempo → ok, aplica ambos
+	exec := 1.5
+	updated, err := svc.UpdateStatus(ctx, user, "act-1", domain.ActivityStatusDone, &exec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.Status != domain.ActivityStatusDone || updated.TimeExecuted != 1.5 {
+		t.Errorf("status/tempo inconsistentes: %s %f", updated.Status, updated.TimeExecuted)
+	}
+
+	// Reverter para planejada não exige tempo
+	if _, err := svc.UpdateStatus(ctx, user, "act-1", domain.ActivityStatusPlanned, nil); err != nil {
+		t.Errorf("reverter não deveria exigir tempo: %v", err)
+	}
+
+	// Concluir de novo sem payload, mas com tempo já registrado → ok
+	if _, err := svc.UpdateStatus(ctx, user, "act-1", domain.ActivityStatusDone, nil); err != nil {
+		t.Errorf("concluir com tempo pré-existente deveria funcionar: %v", err)
+	}
+
+	// Tempo negativo → inválido
+	neg := -1.0
+	if _, err := svc.UpdateStatus(ctx, user, "act-1", domain.ActivityStatusDone, &neg); !errors.Is(err, ErrInvalidActivity) {
+		t.Errorf("tempo negativo deveria falhar, veio %v", err)
 	}
 }
 

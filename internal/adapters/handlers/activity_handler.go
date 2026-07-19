@@ -25,6 +25,12 @@ type CreateActivityRequest struct {
 
 type UpdateStatusRequest struct {
 	Status domain.ActivityStatus `json:"status"`
+	// Opcional; obrigatório na prática ao concluir sem tempo já registrado (regra no service)
+	TimeExecuted *float64 `json:"time_executed"`
+}
+
+type UpdateTitleRequest struct {
+	Title string `json:"title"`
 }
 
 type ReorderRequest struct {
@@ -82,6 +88,27 @@ func (h *ActivityHandler) Update(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, updated)
 }
 
+func (h *ActivityHandler) UpdateTitle(w http.ResponseWriter, r *http.Request) {
+	actor, ok := requireActor(w, r)
+	if !ok {
+		return
+	}
+	id := r.PathValue("id")
+
+	var req UpdateTitleRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "Formato de JSON inválido")
+		return
+	}
+
+	updated, err := h.activityService.UpdateTitle(r.Context(), actor, id, req.Title)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, updated)
+}
+
 func (h *ActivityHandler) UpdateStatus(w http.ResponseWriter, r *http.Request) {
 	actor, ok := requireActor(w, r)
 	if !ok {
@@ -95,7 +122,7 @@ func (h *ActivityHandler) UpdateStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	updated, err := h.activityService.UpdateStatus(r.Context(), actor, id, req.Status)
+	updated, err := h.activityService.UpdateStatus(r.Context(), actor, id, req.Status, req.TimeExecuted)
 	if err != nil {
 		writeServiceError(w, err)
 		return

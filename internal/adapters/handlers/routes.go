@@ -35,13 +35,14 @@ func SetupRoutes(
 	mux.HandleFunc("POST /api/v1/activities", requireAuth(activityHandler.Create))
 	mux.HandleFunc("PUT /api/v1/activities/{id}", requireAuth(activityHandler.Update))
 	mux.HandleFunc("PATCH /api/v1/activities/{id}/status", requireAuth(activityHandler.UpdateStatus))
+	mux.HandleFunc("PATCH /api/v1/activities/{id}/title", requireAuth(activityHandler.UpdateTitle))
 	mux.HandleFunc("DELETE /api/v1/activities/{id}", requireAuth(activityHandler.Delete))
 	mux.HandleFunc("POST /api/v1/activities/{id}/clone", requireAuth(activityHandler.Clone))
 	mux.HandleFunc("POST /api/v1/activities/reorder", requireAuth(activityHandler.Reorder))
 	mux.HandleFunc("POST /api/v1/activities/move-and-reorder", requireAuth(activityHandler.MoveAndReorder))
 
-	// ---- Weekly Summary (Revisão da Semana — ADMIN) ----
-	mux.HandleFunc("PUT /api/v1/weekly-summaries", requireAdmin(summaryHandler.Save))
+	// ---- Weekly Summary (Revisão da Semana — ADMIN qualquer pessoa; USER-FULL a própria) ----
+	mux.HandleFunc("PUT /api/v1/weekly-summaries", requireAuth(summaryHandler.Save))
 
 	// ---- Squads (gestão ADMIN; listagem para filtros também é ADMIN) ----
 	mux.HandleFunc("GET /api/v1/squads", requireAdmin(squadHandler.List))
