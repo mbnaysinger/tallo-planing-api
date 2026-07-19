@@ -17,10 +17,11 @@ const (
 )
 
 type CustomClaims struct {
-	AppID    string   `json:"app_id"`
-	Roles    []string `json:"roles"`
-	PersonID string   `json:"person_id"`
-	Name     string   `json:"name"`
+	AppID       string   `json:"app_id"`
+	Roles       []string `json:"roles"`
+	Permissions []string `json:"permissions"`
+	PersonID    string   `json:"person_id"`
+	Name        string   `json:"name"`
 	jwt.RegisteredClaims
 }
 
@@ -94,6 +95,26 @@ func (m *AuthMiddleware) RequireAuth(next http.HandlerFunc) http.HandlerFunc {
 		// 4. Passa a requisição para a frente (para o próximo Controller) com o novo contexto enriquecido
 		next(w, r.WithContext(ctx))
 	}
+}
+
+// RequirePermission exige uma permissão granular (recurso:acao) presente no claim
+// "permissions" do JWT — as permissões compõem as roles no nayz-auth.
+func (m *AuthMiddleware) RequirePermission(requiredPermission string, next http.HandlerFunc) http.HandlerFunc {
+	return m.RequireAuth(func(w http.ResponseWriter, r *http.Request) {
+		claims, ok := r.Context().Value(ClaimsContextKey).(*CustomClaims)
+		if !ok {
+			http.Error(w, `{"error": "Falha crítica ao ler o contexto da requisição"}`, http.StatusInternalServerError)
+			return
+		}
+
+		for _, permission := range claims.Permissions {
+			if permission == requiredPermission {
+				next(w, r)
+				return
+			}
+		}
+		http.Error(w, `{"error": "Acesso Negado: permissão `+requiredPermission+` necessária"}`, http.StatusForbidden)
+	})
 }
 
 // RequireRole é um filtro mais avançado. Além de exigir que esteja logado, exige uma permissão específica.

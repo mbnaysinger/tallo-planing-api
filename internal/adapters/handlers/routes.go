@@ -44,13 +44,18 @@ func SetupRoutes(
 	// ---- Weekly Summary (Revisão da Semana — ADMIN qualquer pessoa; USER-FULL a própria) ----
 	mux.HandleFunc("PUT /api/v1/weekly-summaries", requireAuth(summaryHandler.Save))
 
-	// ---- Squads (gestão ADMIN; listagem para filtros também é ADMIN) ----
-	mux.HandleFunc("GET /api/v1/squads", requireAdmin(squadHandler.List))
-	mux.HandleFunc("POST /api/v1/squads", requireAdmin(squadHandler.Create))
-	mux.HandleFunc("PUT /api/v1/squads/{id}", requireAdmin(squadHandler.Update))
-	mux.HandleFunc("DELETE /api/v1/squads/{id}", requireAdmin(squadHandler.Delete))
-	mux.HandleFunc("POST /api/v1/squads/{id}/members", requireAdmin(squadHandler.AddMember))
-	mux.HandleFunc("DELETE /api/v1/squads/{id}/members/{person_id}", requireAdmin(squadHandler.RemoveMember))
+	// ---- Squads — primeira amostragem de gate por PERMISSÃO granular ----
+	// A permissão squads:manage é composta na role ADMIN via nayz-auth (seed 000007);
+	// pode ser concedida a outras roles sem mudança de código aqui.
+	requireSquadsManage := func(next http.HandlerFunc) http.HandlerFunc {
+		return authMiddleware.RequirePermission("squads:manage", next)
+	}
+	mux.HandleFunc("GET /api/v1/squads", requireSquadsManage(squadHandler.List))
+	mux.HandleFunc("POST /api/v1/squads", requireSquadsManage(squadHandler.Create))
+	mux.HandleFunc("PUT /api/v1/squads/{id}", requireSquadsManage(squadHandler.Update))
+	mux.HandleFunc("DELETE /api/v1/squads/{id}", requireSquadsManage(squadHandler.Delete))
+	mux.HandleFunc("POST /api/v1/squads/{id}/members", requireSquadsManage(squadHandler.AddMember))
+	mux.HandleFunc("DELETE /api/v1/squads/{id}/members/{person_id}", requireSquadsManage(squadHandler.RemoveMember))
 
 	// ---- Projects ----
 	mux.HandleFunc("GET /api/v1/projects", requireAuth(projectHandler.List))
